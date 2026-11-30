@@ -125,12 +125,12 @@ function patch_and_echo {
 function cm_backup {
     #Get list of ConfigMaps to backup
     # In case ALL_CM arg or techdata mode was used get all CMs based on app.kubernetes.io/name="WAAS" label
-    # Otherwise backup only the CustomRules CM based on kwaf-configmap-type="custom-rules" label
+    # Otherwise back up custom-rules and feature-flags ConfigMaps.
     IFS=$'\n'
     if [[ -n "$ALL_CM" ]]; then
         CONFIG_MAPS=($(kubectl get configmap --selector app.kubernetes.io/name="WAAS" --output jsonpath='{range .items[*]}{"--namespace="}{.metadata.namespace}{" "}{.metadata.name}{"\n"}{end}' --all-namespaces))
     else
-        CONFIG_MAPS=($(kubectl get configmap --selector kwaf-configmap-type="custom-rules" --output jsonpath='{range .items[*]}{"--namespace="}{.metadata.namespace}{" "}{.metadata.name}{"\n"}{end}' --all-namespaces))
+        CONFIG_MAPS=($(kubectl get configmap --selector 'kwaf-configmap-type in (custom-rules,feature-flags)' --output jsonpath='{range .items[*]}{"--namespace="}{.metadata.namespace}{" "}{.metadata.name}{"\n"}{end}' --all-namespaces))
     fi
     IFS=$OLD_IFS
 
